@@ -73,7 +73,23 @@ compose.desktop {
       description = "Designer-First Android Virtual Device Manager"
       vendor = "Viki"
 
-      macOS { iconFile.set(project.file("src/main/packaging/viki.icns")) }
+      macOS {
+        bundleID = "app.viki"
+        iconFile.set(project.file("src/main/packaging/viki.icns"))
+
+        signing {
+          val signingIdentity = providers.environmentVariable("MACOS_SIGNING_IDENTITY")
+          sign.set(signingIdentity.map { it.isNotBlank() }.orElse(false))
+          identity.set(signingIdentity)
+          keychain.set(providers.environmentVariable("MACOS_KEYCHAIN"))
+        }
+
+        notarization {
+          appleID.set(providers.environmentVariable("NOTARIZATION_APPLE_ID"))
+          password.set(providers.environmentVariable("NOTARIZATION_PASSWORD"))
+          teamID.set(providers.environmentVariable("NOTARIZATION_TEAM_ID"))
+        }
+      }
       windows { iconFile.set(project.file("src/main/packaging/viki.ico")) }
       linux { iconFile.set(project.file("src/main/packaging/viki.png")) }
     }
